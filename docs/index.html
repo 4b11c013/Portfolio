@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PORTFOLIO | Product & Interface</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#F9F8F6', // 溫暖的雪花石膏白 (Warm Alabaster)
+                        foreground: '#1A1A1A', // 深炭黑 (Rich Charcoal)
+                        accent: '#D4AF37',     // 金屬金 (Metallic Gold)
+                        muted: '#6C6863',      // 暖灰
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    letterSpacing: {
+                        'luxury': '0.25em', // 寬間距標籤
+                    },
+                    transitionDuration: {
+                        '1500': '1500ms', // 電影感慢速過渡
+                        '2000': '2000ms',
+                    },
+                    transitionTimingFunction: {
+                        'luxury': 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', // 優雅的緩動曲線
+                    },
+                    // 強制無圓角
+                    borderRadius: {
+                        DEFAULT: '0px',
+                        none: '0px',
+                        sm: '0px', md: '0px', lg: '0px', xl: '0px', full: '0px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* * LUXURY CSS ENGINE * */
+
+        /* 1. 紙張紋理 (Paper Noise) - 增加高級觸感 */
+        .paper-noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* 2. 背景格線 (Architectural Grid) */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 4rem; /* 配合 container padding */
+        }
+        .grid-line {
+            width: 1px;
+            height: 100%;
+            background-color: #1A1A1A;
+            opacity: 0.08;
+        }
+
+        /* 3. 平滑滾動 */
+        html { scroll-behavior: smooth; }
+        
+        /* 4. 首字下沉 (Drop Cap) - 雜誌風格 */
+        .drop-cap::first-letter {
+            float: left;
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            line-height: 0.8;
+            margin-right: 1rem;
+            margin-top: 0.5rem;
+            color: #1A1A1A;
+        }
+
+        /* 5. 金色滑動按鈕特效 */
+        .btn-gold-slide {
+            position: relative;
+            overflow: hidden;
+            transition: color 0.5s ease;
+        }
+        .btn-gold-slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #D4AF37;
+            transform: translateX(-101%);
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 0;
+        }
+        .btn-gold-slide:hover::before {
+            transform: translateX(0);
+        }
+        .btn-gold-slide span {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 自定義選取顏色 */
+        ::selection {
+            background: #D4AF37;
+            color: #fff;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #D4AF37;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(26, 26, 26, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        body:hover .cursor-outline.hovered {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(212, 175, 55, 0.1);
+            border-color: #D4AF37;
+        }
+
+        /* 隱藏預設游標 (僅在桌面端啟用) */
+        @media (min-width: 768px) {
+            body {
+                cursor: none;
+            }
+            a, button, .cursor-pointer {
+                cursor: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground antialiased selection:bg-accent selection:text-white overflow-x-hidden">
+
+    <div class="paper-noise"></div>
+    
+    <!-- Custom Cursor Elements -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <div class="grid-lines hidden md:flex">
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-40 bg-background/90 backdrop-blur-sm border-b border-foreground/10 transition-all duration-500">
+        <div class="max-w-[1600px] mx-auto px-8 md:px-16 h-24 flex justify-between items-center">
+            <a href="#" class="font-serif italic text-2xl tracking-tight hover:text-accent transition-colors duration-500">
+                Jeremy Lee.
+            </a>
+            
+            <div class="flex gap-12 font-sans text-xs font-medium tracking-luxury uppercase">
+                <a href="#work" class="hover:text-accent transition-colors duration-500 relative group">
+                    Works
+                    <span class="absolute -bottom-2 left-0 w-0 h-px bg-accent transition-all duration-500 group-hover:w-full"></span>
+                </a>
+                <a href="#about" class="hover:text-accent transition-colors duration-500 relative group">
+                    Profile
+                    <span class="absolute -bottom-2 left-0 w-0 h-px bg-accent transition-all duration-500 group-hover:w-full"></span>
+                </a>
+                <a href="mailto:email@example.com" class="hover:text-accent transition-colors duration-500 relative group">
+                    Contact
+                    <span class="absolute -bottom-2 left-0 w-0 h-px bg-accent transition-all duration-500 group-hover:w-full"></span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div id="project-modal" class="fixed inset-0 z-[100] translate-y-full transition-transform duration-700 ease-luxury bg-background overflow-y-auto hidden">
+        
+        <!-- Close Button -->
+        <button id="close-modal" class="fixed top-8 right-8 z-[110] p-4 group mix-blend-difference text-white">
+            <span class="block text-xs uppercase tracking-luxury mb-1 group-hover:text-accent transition-colors">Close</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" class="lucide lucide-x group-hover:rotate-90 transition-transform duration-500"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+
+        <!-- Progress Bar -->
+        <div class="fixed top-0 left-0 w-full h-1 bg-foreground/5 z-[105]">
+            <div id="modal-progress" class="h-full bg-accent w-0 transition-all duration-100 ease-out"></div>
+        </div>
+
+        <div class="relative min-h-screen bg-background text-foreground">
+            <!-- Hero Image/Video: 全彩滿版 -->
+            <div class="h-[70vh] w-full relative overflow-hidden group bg-black">
+                <!-- 預設圖片 -->
+                <img id="modal-hero-img" src="" class="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105" alt="Project Hero">
+                
+                <!-- 影片容器 (預設隱藏) -->
+                <video id="modal-hero-video" class="hidden w-full h-full object-cover" autoplay loop muted playsinline>
+                    <source src="" type="video/mp4">
+                </video>
+
+                <!-- 漸層遮罩讓文字清楚 -->
+                <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90 pointer-events-none"></div>
+                
+                <div class="absolute bottom-0 left-0 w-full p-8 md:p-16 pointer-events-none">
+                    <div class="max-w-[1200px] mx-auto">
+                        <span id="modal-category" class="font-sans text-xs tracking-[0.2em] uppercase text-accent mb-6 block font-medium">Category</span>
+                        <h1 id="modal-title" class="font-serif text-5xl md:text-7xl lg:text-8xl mb-6 leading-tight">Project Title</h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="max-w-[1000px] mx-auto px-8 md:px-16 pb-32">
+                
+                <!-- Intro Grid: 極簡資訊 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-20 border-b border-foreground/10 pb-12 mt-12">
+                    <div class="md:col-span-8">
+                        <p id="modal-desc" class="font-serif text-xl md:text-2xl leading-relaxed text-foreground/90 mb-4">
+                            針對 20-30 歲、居住在狹小租屋空間的使用者。即便生活忙碌，仍需要一杯手沖咖啡的時間來開啟一天。
+                        </p>
+                        <p class="font-serif text-lg md:text-xl leading-relaxed text-foreground/80 italic">
+                            收納時如同一塊方正的黑磚，展開時堆疊的過程本身就是一種沈澱心靈的儀式。
+                        </p>
+                    </div>
+                    <div class="md:col-span-3 md:col-start-10 font-sans text-xs space-y-4">
+                        <div>
+                            <span class="block text-[10px] text-muted uppercase tracking-luxury mb-1">Role</span>
+                            <p>Product & UI</p>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-muted uppercase tracking-luxury mb-1">Year</span>
+                            <p>2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 1: Context (背景與挑戰) -->
+                <div class="mb-24">
+                    <div class="flex items-baseline gap-4 mb-8">
+                        <span class="font-sans text-xs text-accent tracking-luxury uppercase">01</span>
+                        <h2 class="font-serif text-2xl md:text-3xl">Context</h2>
+                    </div>
+                    
+                    <!-- 背景資訊 -->
+                    <div class="mb-8 space-y-4">
+                        <p id="modal-context-main" class="font-serif text-lg md:text-xl text-foreground/90 italic">
+                            <!-- 動態文字 -->
+                        </p>
+                        <p id="modal-context-desc" class="font-sans text-base text-foreground/70 leading-relaxed">
+                            <!-- 動態詳細說明 -->
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 font-sans text-sm">
+                            <div>
+                                <span class="block text-[10px] text-muted uppercase tracking-luxury mb-2">Target</span>
+                                <p id="modal-context-target" class="text-foreground"><!-- 動態文字 --></p>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-muted uppercase tracking-luxury mb-2">Pain Point</span>
+                                <p id="modal-context-painpoint" class="text-foreground"><!-- 動態文字 --></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 圖片展示 -->
+                    <div class="w-full bg-[#f0f0f0] p-4 md:p-8">
+                        <img id="modal-context-img" src="" class="w-full h-auto shadow-lg" alt="Context">
+                    </div>
+                </div>
+
+                <!-- Section 2: Logic (設計理念) -->
+                <div class="mb-24 full-width-break relative left-[50%] right-[50%] mx-[-50vw] w-screen bg-[#1a1a1a] py-16 md:py-20">
+                    <div class="max-w-[1000px] mx-auto px-8 md:px-16">
+                        <div class="flex items-baseline gap-4 mb-8">
+                            <span class="font-sans text-xs text-accent tracking-luxury uppercase">02</span>
+                            <h2 class="font-serif text-2xl md:text-3xl text-white">Design Concept</h2>
+                        </div>
+                        
+                        <!-- 設計理念文字 -->
+                        <div class="mb-8 space-y-6">
+                            <p id="modal-logic-main" class="font-serif text-xl md:text-2xl text-white/90 italic leading-relaxed">
+                                <!-- 動態文字 -->
+                            </p>
+                            <p id="modal-logic-desc" class="font-sans text-base text-white/70 leading-relaxed">
+                                <!-- 動態詳細說明 -->
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans text-sm text-gray-400">
+                                <div>
+                                    <span class="block text-[10px] text-accent uppercase tracking-luxury mb-2">Solution</span>
+                                    <p id="modal-logic-solution" class="text-white"><!-- 動態文字 --></p>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-accent uppercase tracking-luxury mb-2">Form</span>
+                                    <p id="modal-logic-form" class="text-white"><!-- 動態文字 --></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 圖片/影片展示 -->
+                        <div class="relative">
+                            <!-- 圖片（預設） -->
+                            <img id="modal-logic-img" src="" class="w-full h-auto rounded-sm shadow-2xl" alt="Logic">
+                            <!-- 影片（如果有） -->
+                            <video id="modal-logic-video" class="hidden w-full h-auto rounded-sm shadow-2xl" autoplay loop muted playsinline controls>
+                                <source src="" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Solution (設計解法) -->
+                <div class="mb-20">
+                    <div class="flex items-baseline gap-4 mb-8">
+                        <span class="font-sans text-xs text-accent tracking-luxury uppercase">03</span>
+                        <h2 class="font-serif text-2xl md:text-3xl">Solution</h2>
+                    </div>
+                    
+                    <!-- 核心概念：高冷、話少 -->
+                    <div class="mb-8">
+                        <p id="modal-solution-main" class="font-serif text-2xl md:text-3xl text-foreground/90 italic leading-tight mb-4">
+                            <!-- 動態文字 -->
+                        </p>
+                        <p id="modal-solution-desc" class="font-sans text-base text-foreground/70 leading-relaxed mb-2">
+                            <!-- 動態詳細說明 -->
+                        </p>
+                        <p id="modal-solution-sub" class="font-sans text-sm text-muted tracking-wide uppercase">
+                            <!-- 動態文字 -->
+                        </p>
+                    </div>
+                    
+                    <!-- 圖片展示：支援單張或多張流程圖 -->
+                    <div id="modal-solution-container" class="w-full">
+                        <!-- 單張圖片（預設） -->
+                        <img id="modal-solution-img" src="" class="w-full h-auto shadow-sm hidden" alt="Solution">
+                        <!-- 多張流程圖（網格排列） -->
+                        <div id="modal-solution-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
+                            <!-- 圖片會由 JS 動態插入 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Link Section (可選) -->
+                <div id="modal-project-link" class="mb-20 hidden">
+                    <div class="flex justify-center">
+                        <a id="modal-link-button" href="#" target="_blank" class="inline-flex items-center justify-center border border-foreground bg-transparent hover:bg-foreground hover:text-background h-12 px-8 font-sans text-xs tracking-luxury uppercase transition-all duration-300 group">
+                            <span>View Project</span>
+                            <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="py-32 bg-[#EBE5DE] text-foreground text-center">
+                <h3 class="font-serif text-3xl md:text-5xl mb-8">Ready for the next one?</h3>
+                <button onclick="closeProjectModal()" class="font-sans text-xs uppercase tracking-luxury border-b border-foreground/30 pb-1 hover:text-accent hover:border-accent transition-colors">
+                    Back to Index
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <section class="relative pt-40 pb-24 md:pt-64 md:pb-40 px-8 md:px-16 max-w-[1600px] mx-auto min-h-screen flex flex-col justify-center">
+            
+            <div class="flex items-center gap-4 mb-8 md:mb-12">
+                <div class="w-12 h-px bg-accent"></div>
+                <span class="font-sans text-[10px] tracking-luxury uppercase text-muted">Portfolio Vol. 2025</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 items-center">
+                
+                <!-- 左側：文案區 -->
+                <div class="md:col-span-7 lg:col-span-7 relative z-10">
+                    <!-- 英文大標題：負責視覺張力 -->
+                    <h1 class="font-serif leading-[0.85] text-foreground mb-10">
+                        <span class="block text-6xl md:text-8xl lg:text-9xl font-normal tracking-tight">
+                            LOGIC <span class="font-light italic text-accent">&</span>
+                        </span>
+                        <span class="block text-6xl md:text-8xl lg:text-9xl font-normal tracking-tight ml-12 md:ml-24">
+                            FORM
+                        </span>
+            </h1>
+
+                    <!-- 中文核心標語：負責傳遞理念 -->
+                    <div class="mb-12 pl-2 border-l-2 border-accent/30 ml-2 md:ml-4">
+                        <p class="font-serif text-xl md:text-2xl text-foreground tracking-widest font-light leading-relaxed opacity-90" style="font-family: 'Noto Serif TC', serif;">
+                            在實體與數位之間，<br>
+                            尋找更好的<span class="border-b border-accent pb-1 mx-2">解決方案</span>。
+                        </p>
+                    </div>
+
+                    <div class="md:pl-6 md:ml-2">
+                        <p class="font-sans text-sm md:text-base leading-relaxed text-muted mb-10 max-w-lg tracking-wide">
+                            <span class="block mb-2 text-foreground font-medium uppercase tracking-luxury text-xs"></span>
+                            我是工業設計系學生。這是我在大學期間，嘗試將產品邏輯應用於數位
+                            <br>介面的紀錄，希望能透過設計解決真實的問題。
+</p>
+
+                        <div class="flex items-center gap-8">
+                            <a href="#work" class="btn-gold-slide inline-flex items-center justify-center bg-foreground text-white h-12 px-8 font-sans text-xs tracking-luxury uppercase group">
+                                <span>Selected Works</span>
+                            </a>
+                            <a href="#about" class="font-sans text-xs uppercase tracking-luxury border-b border-foreground/30 pb-1 hover:text-accent hover:border-accent transition-all text-muted">
+                                Profile
+                    </a>
+                </div>
+                    </div>
+                </div>
+
+                <!-- 右側：照片區 -->
+                <div class="hidden md:block md:col-span-5 lg:col-span-5 relative h-full min-h-[500px] flex flex-col items-center justify-center">
+                    <!-- 圖片容器 -->
+                    <div class="relative w-full max-w-[400px] group">
+                        <!-- 裝飾框線 -->
+                        <div class="absolute -inset-4 border border-foreground/10 translate-x-4 translate-y-4 transition-transform duration-700 group-hover:translate-x-2 group-hover:translate-y-2"></div>
+                        
+                        <!-- 圖片本體 -->
+                        <div class="relative grayscale opacity-90 hover:grayscale-0 hover:opacity-100 transition-all duration-1000 ease-luxury mix-blend-multiply">
+                            <img src="人物去背.png" 
+                                 class="portrait-reveal w-full object-contain" 
+                                 style="mask-image: linear-gradient(to bottom, black 60%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);"
+                                 alt="Portrait">
+                        </div>
+
+                        <!-- 名字標籤 -->
+                        <div class="absolute -bottom-8 -right-4 bg-background/80 backdrop-blur px-6 py-4 border border-foreground/5 shadow-sm text-right">
+                            <span class="block font-serif text-2xl italic">李幀民</span>
+                            <span class="block font-sans text-[10px] tracking-luxury text-muted uppercase mt-1">Product × UI Designer</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="work" class="py-24 md:py-40 px-8 md:px-16 max-w-[1600px] mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-24 border-t border-foreground pt-8">
+                <h2 class="font-serif text-5xl md:text-6xl">Selected <span class="italic text-accent">Works</span></h2>
+                <span class="font-sans text-xs tracking-luxury mt-4 md:mt-0">01 — 03</span>
+            </div>
+
+            <div class="flex flex-col gap-32 md:gap-48">
+                
+                <!-- WORK 01: 實體轉數位 (Physical to Digital) -->
+                <!-- 加上 data 屬性，讓 Modal 讀取這些資料 -->
+                <article class="group cursor-pointer" 
+                         onclick="openProjectModal({
+                            title: '豬血糕 Pig Blood Goa ',
+                            category: '01 / Physical to Digital',
+                            desc: '轉化在地小吃意象的模組化手沖咖啡組。',
+                            img: 'image/咖啡/咖啡.jpg',
+                            role: 'Product & UI',
+                            year: '2024',
+                            contextImg: 'image/咖啡/開咖啡.png',
+                            contextMain: '極限空間下的生活堅持。',
+                            contextDesc: '針對居住於狹小宿舍或租屋處的年輕族群（如大學生 DJ），解決傳統手沖器具佔位且難以收納的困擾。即便生活空間受限，對於重烘焙咖啡的儀式感與風味仍不願妥協。',
+                            contextTarget: '20-30歲 獨居大學生',
+                            contextPainPoint: '缺乏收納檯面',
+                            logicImg: 'image/咖啡/咖啡渲染3D.png',
+                            logicMain: '展開即是儀式。',
+                            logicDesc: '汲取「豬血糕」的堆疊美學與幾何造型。將繁複的沖煮工具簡化為純粹的黑色方塊，使用時層層展開，讓沖煮咖啡的過程成為一種沈澱心靈的動態儀式，收納後則回歸為桌面上靜謐的幾何雕塑。',
+                            logicSolution: '模組化堆疊<br>(Modular Stack)',
+                            logicForm: '豬血糕意象<br>(Pig Blood Cake Aesthetic)',
+                            solutionImg: 'image/咖啡/收納.png',
+                            solutionMain: '模組化堆疊的空間解方。',
+                            solutionDesc: '將濾杯、下壺與杯架等元件整合為一體。收納時如同一塊方正的「黑磚」（呼應豬血糕意象），能輕鬆靠牆擺放，將桌面佔用面積降至最低，完美適應租屋處的零碎空間。',
+                            solutionSub: 'Stacked Ritual, Minimal Footprint.'
+                         })">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-8 relative overflow-hidden aspect-[4/3] bg-[#EBE5DE]">
+                            <div class="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] pointer-events-none z-10"></div>
+                            <!-- 首頁封面 -->
+                            <img src="image/咖啡/咖啡.jpg" 
+                                 alt="Smart Device App" 
+                                 class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1500 ease-luxury">
+                        </div>
+
+                        <div class="md:col-span-4 flex flex-col justify-end h-full pt-4 md:pt-12 md:pl-8">
+                            <span class="font-sans text-[10px] tracking-luxury text-accent mb-4 block">01 / PHYSICAL TO DIGITAL</span>
+                            <h3 class="font-serif text-4xl mb-6 group-hover:text-accent transition-colors duration-500">豬血糕<br>Pig Blood Goa</h3>
+                            <p class="font-sans text-xs text-muted mb-2 italic">Stacked Ritual, Minimal Footprint.</p>
+                            <p class="font-sans text-muted leading-relaxed mb-8">
+                                方寸之間的黑色儀式。
+                            </p>
+                            <span class="font-sans text-xs uppercase tracking-luxury border-b border-foreground/30 pb-1 self-start group-hover:border-accent group-hover:text-accent transition-colors duration-500">
+                                See Interaction
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- WORK 02: 介面重製 (Redesign) -->
+                <article class="group cursor-pointer"
+                         onclick="openProjectModal({
+                            title: 'PeakX',
+                            category: '02 / UX Logic',
+                            desc: '專為極限環境設計，整合導航與生理監測的軟性穿戴介面。',
+                            img: 'image/px/情境圖.jpg',
+                            video: 'image/px/PX影片.MP4',
+                            role: 'UX Research',
+                            year: '2023',
+                            contextImg: 'image/px/px草圖.png',
+                            contextMain: '資訊分散與雙手受限的風險。',
+                            contextDesc: '在變幻莫測的山區環境中，登山者常因頻繁切換導航儀、手機與健康監測設備而分心。過多的裝備不僅造成資訊焦慮，更佔用了攀登時至關重要的雙手，增加了意外風險。',
+                            contextTarget: '極限環境登山者',
+                            contextPainPoint: '設備過多、資訊分散',
+                            logicVideo: 'image/px/PX影片.MP4',
+                            logicMain: '科技與織物的共生。',
+                            logicDesc: '跳脫傳統堅硬的螢幕框架，採用輕量化防水機能布料結合軟性顯示介面。讓科技順應人體曲線，無縫融入既有的戶外裝備之中，實現真正的「無感穿戴」體驗。',
+                            logicSolution: '軟性介面<br>(Soft UI)',
+                            logicForm: '織物整合<br>(Fabric Integration)',
+                            solutionImgs: [
+                                'image/px/介面流程圖1.png',
+                                'image/px/介面流程圖2.png',
+                                'image/px/介面流程圖3.png',
+                                'image/px/介面流程圖4.png',
+                                'image/px/介面流程圖5.png',
+                                'image/px/介面流程圖6.png'
+                            ],
+                            solutionMain: '整合電子紙技術的智慧輔助袖套。',
+                            solutionDesc: 'PeakX 將 GPS 導航、心率監測與天氣資訊直接「視覺化」於手臂介面上。結合直覺的 SOS 緊急求救系統，讓登山者在解放雙手的同時，仍能隨時掌握關鍵數據，確保行進安全。',
+                            solutionSub: 'Safety woven into fabric.'
+                         })">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-4 md:col-start-2 flex flex-col justify-end h-full pt-4 md:pt-12 md:pr-8 order-2 md:order-1">
+                            <span class="font-sans text-[10px] tracking-luxury text-accent mb-4 block">02 / UX LOGIC</span>
+                            <h3 class="font-serif text-4xl mb-6 group-hover:text-accent transition-colors duration-500">PeakX</h3>
+                            <p class="font-sans text-xs text-muted mb-2 italic">Safety woven into fabric.</p>
+                            <p class="font-sans text-muted leading-relaxed mb-8">
+                                將安全織入布料，釋放探索的雙手。
+                            </p>
+                            <span class="font-sans text-xs uppercase tracking-luxury border-b border-foreground/30 pb-1 self-start group-hover:border-accent group-hover:text-accent transition-colors duration-500">
+                                View Process
+                            </span>
+                        </div>
+
+                        <div class="md:col-span-7 md:col-start-6 relative overflow-hidden aspect-[4/3] bg-[#EBE5DE] order-1 md:order-2">
+                            <div class="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] pointer-events-none z-10"></div>
+                            <!-- 首頁封面 -->
+                            <img src="image/px/情境圖.jpg" 
+                                 alt="UX Redesign" 
+                                 class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1500 ease-luxury">
+                        </div>
+                    </div>
+                </article>
+
+                <!-- WORK 03: 視覺系統 (Design System) -->
+                <article class="group cursor-pointer"
+                         onclick="openProjectModal({
+                            title: 'GRAVITOR',
+                            category: '03 / Industrial Style',
+                            desc: '融合犀牛仿生意象與強悍越野性能的概念載具。',
+                            img: 'image/吉普車/吉普車.png',
+                            role: 'Visual Design',
+                            year: '2023',
+                            contextImg: 'image/吉普車/吉普背面.png',
+                            contextMain: '極端地形的舒適挑戰。',
+                            contextDesc: '在面對嚴苛的野外環境時，駕駛往往需要在「強悍性能」與「乘坐舒適」之間做選擇。本專案旨在解決傳統越野車在長途跋涉中，空間狹窄且舒適度不足的問題。',
+                            contextTarget: '極限環境駕駛者',
+                            contextPainPoint: '空間狹窄、舒適度不足',
+                            logicImg: 'image/吉普車/吉普細節.png',
+                            logicMain: '犀牛仿生美學。',
+                            logicDesc: '外觀設計汲取了「犀牛」的生物特徵。提取其粗糙堅硬的皮膚紋理與灰階色調，轉化為車身的防護裝甲語言，象徵著原始的生命力與堅不可摧的耐用性。',
+                            logicSolution: '仿生設計<br>(Biomimetic Design)',
+                            logicForm: '犀牛意象<br>(Rhino Aesthetic)',
+                            solutionImg: 'image/吉普車/吉普細節2.png',
+                            solutionMain: '空間與性能的平衡重塑。',
+                            solutionDesc: 'Gravitor 重新整合了牧馬人（Jeep Wrangler）經典的四輪傳動與懸吊系統，將設計重心轉移至「座艙空間優化」。在保留越野實用性的同時，大幅提升內部寬敞度與乘坐體驗，打造能應對艱難路況的全能載具。',
+                            solutionSub: 'Built for the Extreme.'
+                         })">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-8 relative overflow-hidden aspect-[4/3] bg-[#EBE5DE]">
+                            <div class="absolute inset-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] pointer-events-none z-10"></div>
+                            <!-- 首頁封面 -->
+                            <img src="image/吉普車/吉普車.png" 
+                                 alt="Design System" 
+                                 class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1500 ease-luxury">
+                        </div>
+
+                        <div class="md:col-span-4 flex flex-col justify-end h-full pt-4 md:pt-12 md:pl-8">
+                            <span class="font-sans text-[10px] tracking-luxury text-accent mb-4 block">03 / VISUAL STYLE</span>
+                            <h3 class="font-serif text-4xl mb-6 group-hover:text-accent transition-colors duration-500">GRAVITOR</h3>
+                            <p class="font-sans text-xs text-muted mb-2 italic">Built for the Extreme.</p>
+                            <p class="font-sans text-muted leading-relaxed mb-8">
+                                如犀牛般堅不可摧，征服極限荒野。
+                            </p>
+                            <span class="font-sans text-xs uppercase tracking-luxury border-b border-foreground/30 pb-1 self-start group-hover:border-accent group-hover:text-accent transition-colors duration-500">
+                                View Gallery
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <section id="archive" class="py-24 px-8 md:px-16 max-w-[1600px] mx-auto border-t border-foreground/10">
+            <div class="mb-16">
+                <h2 class="font-serif text-4xl md:text-5xl">Project <span class="italic text-accent">Archive</span></h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+                
+                <!-- Archive Item 1 -->
+                <div class="group cursor-pointer" onclick="openProjectModal({
+                    title: '紙凳',
+                    category: 'Archive / Furniture Design',
+                    desc: '融合木工結構與紙藤編織的撞色工藝實驗。',
+                    img: 'image/椅子/椅子.png',
+                    role: 'Product Design',
+                    year: '2023',
+                    contextImg: 'image/椅子/椅子側視.jpg',
+                    contextMain: '回歸手作的溫度。',
+                    contextDesc: '在數位製造盛行的當代，重新探索「人手」與「材料」的連結。本專案源自對木工與傳統編織技藝的熱愛，試圖透過雙手勞動，在基礎的家具形式中尋找視覺與觸覺的平衡。',
+                    contextTarget: '工藝探索',
+                    contextPainPoint: '手作與數位製造的平衡',
+                    logicImg: 'image/椅子/椅子邊.png',
+                    logicMain: '高貴與神秘的撞色美學。',
+                    logicDesc: '視覺策略上大膽採用「黃、黑、紫」的高對比配色。以深沉的黑色與紫色營造神秘的高貴感，再利用明亮的黃色打破沈悶，創造出強烈且獨特的視覺張力，賦予傳統紙凳現代的潮流個性。',
+                    logicSolution: '撞色設計<br>(Contrast Color)',
+                    logicForm: '編織工藝<br>(Weaving Craft)',
+                    solutionImg: 'image/椅子/椅子頂部細節.png',
+                    solutionMain: '異材質的結構對話。',
+                    solutionDesc: '結合剛性的實木骨架與柔韌的紙藤（Paper Rattan）。透過繁複的手工纏繞技法，將二維的線條轉化為三維的支撐面，不僅確保了乘坐的機能性，更體現了材質轉換的工藝細節。',
+                    solutionSub: 'The Art of Contrast.'
+                })">
+                    <div class="relative overflow-hidden aspect-[4/3] mb-6 bg-[#EBE5DE]">
+                        <img src="image/椅子/椅子.png" 
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-luxury" alt="Project">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-serif text-2xl group-hover:text-accent transition-colors duration-300">紙凳</h4>
+                            <p class="font-sans text-xs text-muted mt-2 italic">The Art of Contrast.</p>
+                            <p class="font-sans text-xs text-muted mt-1 uppercase tracking-wide">Furniture Design</p>
+                        </div>
+                        <span class="font-sans text-[10px] border border-foreground/20 px-2 py-1 rounded-full text-muted">2023</span>
+                    </div>
+                </div>
+
+                <!-- Archive Item 2 -->
+                <div class="group cursor-pointer" onclick="openProjectModal({
+                    title: '基因遺傳',
+                    category: 'Archive / Spatial Design',
+                    desc: '轉化 DNA 雙股螺旋為立體空間的構成實驗。',
+                    img: 'image/cube/cube首頁.png',
+                    role: 'Concept Design',
+                    year: '2023',
+                    contextImg: 'image/cube/cube草.png',
+                    contextMain: '從靜態方塊到有機律動。',
+                    contextDesc: '基礎造型往往受限於幾何的僵硬感。本專案挑戰如何利用基礎的「立方體 (Cube)」，透過切割、錯置與旋轉等手法，在靜態的結構中創造出具備流動感與生命力的視覺張力。',
+                    contextTarget: '空間構成實驗',
+                    contextPainPoint: '幾何的僵硬感',
+                    logicImg: 'image/cube/cube1.png',
+                    logicMain: '基因遺傳的立體轉譯。',
+                    logicDesc: '靈感源自「基因遺傳 (Genetic Inheritance)」與 DNA 雙股螺旋。將生物學中看不見的遺傳訊息，轉化為可視的建築語彙。每一個方塊的堆疊與變異，都象徵著生命特徵的延續與演化，展現出秩序中的有機美感。',
+                    logicSolution: '立體構成<br>(Spatial Composition)',
+                    logicForm: 'DNA 螺旋<br>(DNA Helix)',
+                    solutionImg: 'image/cube/cube2.png',
+                    solutionMain: '虛實交錯的結構平衡。',
+                    solutionDesc: '採用輕量的飛機木條建構骨架，搭配厚實的黑白卡紙與穿透的彩色透明片。透過材質的「重」與「輕」、色彩的「實」與「虛」，在不對稱的螺旋結構中，達成物理重心與視覺心理的精妙平衡。',
+                    solutionSub: 'The Geometry of Life.'
+                })">
+                    <div class="relative overflow-hidden aspect-[4/3] mb-6 bg-[#EBE5DE]">
+                        <img src="image/cube/cube首頁.png" 
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-luxury" alt="Project">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-serif text-2xl group-hover:text-accent transition-colors duration-300">基因遺傳</h4>
+                            <p class="font-sans text-xs text-muted mt-2 italic">The Geometry of Life.</p>
+                            <p class="font-sans text-xs text-muted mt-1 uppercase tracking-wide">Spatial Design</p>
+                        </div>
+                        <span class="font-sans text-[10px] border border-foreground/20 px-2 py-1 rounded-full text-muted">2023</span>
+                    </div>
+                </div>
+
+                <!-- Archive Item 3 -->
+                <div class="group cursor-pointer" onclick="openProjectModal({
+                    title: '雅響調',
+                    category: 'Archive / Product Design',
+                    desc: '融合典雅木質與極致對稱的居家聽覺藝術。',
+                    img: 'image/音響/音響.jpg',
+                    role: 'Product Design',
+                    year: '2022',
+                    contextImg: 'image/音響/音響連接.jpeg',
+                    contextMain: '從電子產品到居家藝術。',
+                    contextDesc: '試圖打破家電的冰冷邊界。讓音響不只是播放工具，而是能優雅融入生活空間的靜物擺飾。',
+                    contextTarget: '居家使用者',
+                    contextPainPoint: '家電的冰冷感',
+                    logicImg: 'image/音響/音響細節.jpg',
+                    logicMain: '雅、潔、衡。',
+                    logicDesc: '萃取「典雅、純潔、平衡」為核心。透過極簡的幾何圓形，屏除多餘裝飾，僅保留最純粹的和諧美感。',
+                    logicSolution: '極簡設計<br>(Minimalist Design)',
+                    logicForm: '幾何圓形<br>(Geometric Circle)',
+                    solutionImg: 'image/音響/音響3.png',
+                    solutionMain: '雙圓交疊的溫潤共鳴。',
+                    solutionDesc: '捨棄塑膠外殼，選用溫暖的木質紋理。以「雙單體」形式呈現，在視覺上達成絕對的穩定與對稱。',
+                    solutionSub: 'Pure Sound, Perfect Balance.'
+                })">
+                    <div class="relative overflow-hidden aspect-[4/3] mb-6 bg-[#EBE5DE]">
+                        <img src="image/音響/音響.jpg" 
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-luxury" alt="Project">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-serif text-2xl group-hover:text-accent transition-colors duration-300">雅響調</h4>
+                            <p class="font-sans text-xs text-muted mt-2 italic">Pure Sound, Perfect Balance.</p>
+                            <p class="font-sans text-xs text-muted mt-1 uppercase tracking-wide">Product Design</p>
+                        </div>
+                        <span class="font-sans text-[10px] border border-foreground/20 px-2 py-1 rounded-full text-muted">2022</span>
+                    </div>
+                </div>
+
+                <!-- Archive Item 4 -->
+                <div class="group cursor-pointer" onclick="openProjectModal({
+                    title: '火辣番茄榨汁機',
+                    category: 'Archive / Product Design',
+                    desc: '結合圓潤仿生造型與原始手感的便攜式榨汁器。',
+                    img: 'image/榨汁機/榨汁機.jpg',
+                    role: 'Product Design',
+                    year: '2022',
+                    contextImg: 'image/榨汁機/榨汁流程1.jpg',
+                    contextMain: '拒絕電動，回歸原始手感。',
+                    contextDesc: '在自動化家電過剩的時代，試圖找回「用力擠壓」的純粹快感。這不只是榨汁，更是一場使用者與食材之間的角力。',
+                    contextTarget: '追求原始體驗的使用者',
+                    contextPainPoint: '自動化家電的冰冷感',
+                    logicImg: 'image/榨汁機/榨汁機榨汁.jpg',
+                    logicMain: '火辣的有機曲線。',
+                    logicDesc: '外觀取材自番茄的圓潤意象，以鮮豔的紅色與流暢曲面，展現名為「Sexy」的視覺張力，同時兼具方便攜帶的機能性。',
+                    logicSolution: '仿生設計<br>(Biomimetic Design)',
+                    logicForm: '番茄意象<br>(Tomato Aesthetic)',
+                    solutionImgs: [
+                        'image/榨汁機/榨汁流程1.jpg',
+                        'image/榨汁機/榨汁流程2.jpg'
+                    ],
+                    solutionMain: '簡單粗暴的物理釋放。',
+                    solutionDesc: '捨棄複雜結構，採用最直覺的槓桿與握壓設計。強迫使用者投入「愛與力氣」，將番茄的每一滴營養毫無保留地榨出。',
+                    solutionSub: 'Sexy Tomato Juicer'
+                })">
+                    <div class="relative overflow-hidden aspect-[4/3] mb-6 bg-[#EBE5DE]">
+                        <img src="image/榨汁機/榨汁機.jpg" 
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-luxury" alt="Project">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-serif text-2xl group-hover:text-accent transition-colors duration-300">火辣番茄榨汁機</h4>
+                            <p class="font-sans text-xs text-muted mt-2 italic">Sexy Tomato Juicer</p>
+                            <p class="font-sans text-xs text-muted mt-1 uppercase tracking-wide">Product Design</p>
+                        </div>
+                        <span class="font-sans text-[10px] border border-foreground/20 px-2 py-1 rounded-full text-muted">2022</span>
+                    </div>
+                </div>
+
+                <!-- Archive Item 5 -->
+                <div class="group cursor-pointer" onclick="openProjectModal({
+                    title: 'Flow State',
+                    category: 'Archive / UI/UX Design',
+                    desc: '結合直覺操作與動態視覺回饋的沉浸式互動體驗。',
+                    img: 'image/loop station/loop station.jpg',
+                    role: 'UI/UX Design',
+                    year: '2022',
+                    contextImg: 'image/loop station/畫面一.png',
+                    contextMain: '打破螢幕的單向隔閡。',
+                    contextDesc: '當代數位介面往往缺乏溫度與互動性。本專案試圖跳脫單向的資訊接收，透過「遊戲化 (Gamification)」的機制，讓使用者從被動觀看轉為主動探索，解決數位體驗的乏味感。',
+                    contextTarget: '數位介面使用者',
+                    contextPainPoint: '數位體驗的乏味感',
+                    logicImg: 'image/loop station/畫面二.png',
+                    logicMain: '程式碼生成的有機美學。',
+                    logicDesc: '視覺設計追求「美觀性」與「功能性」的共存。利用程式運算生成的動態圖形，隨著使用者的介入而產生變化。這不只是一個遊戲，更是一場由使用者與程式碼共同演出的即時視覺藝術。',
+                    logicSolution: '動態視覺<br>(Dynamic Visual)',
+                    logicForm: '程式生成藝術<br>(Generative Art)',
+                    solutionImg: 'image/loop station/畫面三.png',
+                    solutionMain: '直覺操作的沉浸迴圈。',
+                    solutionDesc: '專注於介面的「易用性」與「流暢度」。結合直覺的操作邏輯與即時的動態回饋，確保每一次點擊與滑動都能獲得精準的視覺響應，創造無縫且穩定的操作體驗。',
+                    solutionSub: 'Intuitive Play'
+                })">
+                    <div class="relative overflow-hidden aspect-[4/3] mb-6 bg-[#EBE5DE]">
+                        <img src="image/loop station/loop station.jpg" 
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-luxury" alt="Project">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-serif text-2xl group-hover:text-accent transition-colors duration-300">Flow State</h4>
+                            <p class="font-sans text-xs text-muted mt-2 italic">Intuitive Play</p>
+                            <p class="font-sans text-xs text-muted mt-1 uppercase tracking-wide">UI/UX Design</p>
+                        </div>
+                        <span class="font-sans text-[10px] border border-foreground/20 px-2 py-1 rounded-full text-muted">2022</span>
+                    </div>
+                </div>
+
+                <!-- Archive Item 6 -->
+                <div class="group cursor-pointer" onclick="openProjectModal({
+                    title: 'I CARE',
+                    category: 'Archive / UI/UX Design',
+                    desc: '專為居家照護者設計的智慧鼻胃管餵食輔助系統。',
+                    img: 'image/i care/推車.jpg',
+                    role: 'UI/UX Design',
+                    year: '2021',
+                    contextImg: 'image/i care/草圖.jpg',
+                    contextMain: '非專業照護者的焦慮。',
+                    contextDesc: '對於家中初次接手鼻胃管灌食的照護者而言，繁瑣的醫療步驟往往伴隨著巨大的心理壓力與操作失誤的風險。缺乏即時的專業指引，讓每一次的餵食都充滿不安。',
+                    contextTarget: '居家照護者',
+                    contextPainPoint: '缺乏專業指引、操作失誤風險',
+                    logicImg: 'image/i care/收東西.jpg',
+                    logicMain: '醫療與溫度的連結。',
+                    logicDesc: '「I CARE」不僅是名稱，更是設計核心。介面屏除冰冷的醫療儀表感，採用溫暖且清晰的視覺語言。旨在降低使用者的認知負擔，將醫療行為轉化為充滿信心的照護體驗。',
+                    logicSolution: '介面設計<br>(Interface Design)',
+                    logicForm: '溫暖視覺語言<br>(Warm Visual Language)',
+                    solutionImg: 'image/i care/cart.png',
+                    solutionMain: '視覺化的安全防線。',
+                    solutionDesc: '將複雜的 14 道灌食標準流程（SOP），轉化為直覺的平板互動引導。透過分鏡式的視覺檢核與即時回饋機制，如同專業護理師在旁協助，確保每一個步驟都精準安全。',
+                    solutionSub: 'Care with Confidence.',
+                    projectUrl: 'https://4b11c013.github.io/I_CAREWEB/'
+                })">
+                    <div class="relative overflow-hidden aspect-[4/3] mb-6 bg-[#EBE5DE]">
+                        <img src="image/i care/推車.jpg" 
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-luxury" alt="Project">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-serif text-2xl group-hover:text-accent transition-colors duration-300">I CARE</h4>
+                            <p class="font-sans text-xs text-muted mt-2 italic">Care with Confidence.</p>
+                            <p class="font-sans text-xs text-muted mt-1 uppercase tracking-wide">UI/UX Design</p>
+                        </div>
+                        <span class="font-sans text-[10px] border border-foreground/20 px-2 py-1 rounded-full text-muted">2021</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="about" class="bg-foreground text-background py-24 md:py-40 px-8 md:px-16 relative overflow-hidden">
+            <div class="paper-noise opacity-10"></div>
+            
+            <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 relative z-10">
+                
+                <!-- 左邊：文字資料 -->
+                <div class="md:col-span-6 flex flex-col justify-center">
+                    <span class="font-sans text-[10px] tracking-luxury text-accent mb-8 block uppercase">About</span>
+                    
+                    <h2 class="font-serif text-5xl md:text-6xl leading-tight mb-6">
+                        The <span class="italic text-accent">Designer</span>.
+                    </h2>
+                    
+                    <div class="mb-12">
+                        <p class="font-sans text-xl md:text-2xl text-[#EBE5DE] opacity-90 mb-2">
+                            李幀民 (Li Zhenmin)
+                        </p>
+                        <p class="font-sans text-lg md:text-xl text-[#EBE5DE]/70">
+                            Product × UI/UX Designer
+                        </p>
+                    </div>
+
+                    <!-- 技能重點 -->
+                    <div class="space-y-8 mb-12">
+                        <div>
+                            <h4 class="font-serif text-accent text-xl mb-2">Smart Healthcare</h4>
+                            <p class="font-sans text-base text-[#EBE5DE]/70 leading-relaxed">
+                                將醫療流程轉化為直覺的數位體驗。
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="font-serif text-accent text-xl mb-2">Product Logic</h4>
+                            <p class="font-sans text-base text-[#EBE5DE]/70 leading-relaxed">
+                                以工業設計思維構建資訊架構。
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="font-serif text-accent text-xl mb-2">Craftsmanship</h4>
+                            <p class="font-sans text-base text-[#EBE5DE]/70 leading-relaxed">
+                                對材質、細節與美學的極致追求。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 工具 -->
+                    <div class="border-t border-[#EBE5DE]/20 pt-8">
+                        <h4 class="font-serif text-accent text-lg mb-4 italic">Toolkit</h4>
+                        <p class="font-sans text-base text-[#EBE5DE]/70">
+                            Figma / Rhino / Model Making / HTML & CSS
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右邊：照片 -->
+                <div class="md:col-span-6 flex items-center justify-center md:justify-end">
+                    <div class="relative w-full max-w-md">
+                        <!-- 邊框裝飾 -->
+                        <div class="absolute inset-0 border border-[#EBE5DE]/20 -translate-x-4 translate-y-4 pointer-events-none"></div>
+                        <!-- 照片容器 -->
+                        <div class="relative overflow-hidden bg-[#EBE5DE]">
+                            <img src="about.jpg" 
+                                 alt="Li Zhenmin" 
+                                 class="w-full h-auto grayscale hover:grayscale-0 transition-all duration-700 ease-luxury object-cover">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="py-24 md:py-40 px-8 md:px-16 max-w-[1600px] mx-auto border-t border-foreground/10">
+            <!-- 主要內容區 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-16 mb-16">
+                
+                <!-- 左邊：CTA 連結 -->
+                <div class="md:col-span-7">
+                    <a href="mailto:your@email.com" class="group block">
+                        <span class="font-sans text-[10px] tracking-luxury text-accent mb-4 block uppercase">Get in Touch</span>
+                        <h2 class="font-serif text-5xl md:text-7xl leading-tight group-hover:text-accent transition-colors duration-500">
+                            Let's Create Something <span class="italic">Unique</span>
+                            <i data-lucide="arrow-right" class="inline-block ml-4 w-8 h-8 md:w-12 md:h-12 group-hover:translate-x-2 transition-transform duration-500"></i>
+                        </h2>
+                    </a>
+                </div>
+
+                <!-- 右邊：社群連結和 Back to Top -->
+                <div class="md:col-span-5 flex flex-col justify-between">
+                    <!-- 社群連結列表 -->
+                    <div class="space-y-6 mb-8 md:mb-0">
+                        <a href="mailto:your@email.com" class="flex items-center gap-4 font-sans text-sm tracking-luxury uppercase hover:text-accent transition-colors duration-300 group">
+                            <i data-lucide="mail" class="w-5 h-5 group-hover:scale-110 transition-transform duration-300"></i>
+                            <span>Email</span>
+                        </a>
+                        <a href=tel:+886909731791" class="flex items-center gap-4 font-sans text-sm tracking-luxury uppercase hover:text-accent transition-colors duration-300 group">
+                            <i data-lucide="phone" class="w-5 h-5 group-hover:scale-110 transition-transform duration-300"></i>
+                            <span>Phone</span>
+                        </a>
+                        <a href="https://www.facebook.com/jeremy.lee.826735?locale=zh_TW" class="flex items-center gap-4 font-sans text-sm tracking-luxury uppercase hover:text-accent transition-colors duration-300 group">
+                            <i data-lucide="facebook" class="w-5 h-5 group-hover:scale-110 transition-transform duration-300"></i>
+                            <span>Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/jm_07_09/" class="flex items-center gap-4 font-sans text-sm tracking-luxury uppercase hover:text-accent transition-colors duration-300 group">
+                            <i data-lucide="instagram" class="w-5 h-5 group-hover:scale-110 transition-transform duration-300"></i>
+                            <span>Instagram</span>
+                        </a>
+                    </div>
+
+                    <!-- Back to Top 按鈕 -->
+                    <button onclick="scrollToTop()" class="flex items-center gap-3 font-sans text-sm tracking-luxury uppercase hover:text-accent transition-colors duration-300 group self-start md:self-end">
+                        <i data-lucide="arrow-up" class="w-5 h-5 group-hover:-translate-y-1 transition-transform duration-300"></i>
+                        <span>Back to Top</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- 底部版權 -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t border-foreground/10">
+                <p class="font-sans text-[10px] text-muted tracking-wide">
+                    © 2026 Li Zhenmin. All Rights Reserved.
+                </p>
+                <p class="font-sans text-[10px] text-muted tracking-wide">
+                    Designed & Built by LZM.
+                </p>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Back to Top Function
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        // 只有在非觸控裝置上啟用自定義游標邏輯
+        if (window.matchMedia("(pointer: fine)").matches) {
+            window.addEventListener('mousemove', (e) => {
+                const posX = e.clientX;
+                const posY = e.clientY;
+
+                // Dot 跟隨滑鼠 (無延遲)
+                cursorDot.style.left = `${posX}px`;
+                cursorDot.style.top = `${posY}px`;
+
+                // Outline 跟隨滑鼠 (使用 GSAP 增加平滑延遲感)
+                gsap.to(cursorOutline, {
+                    x: posX,
+                    y: posY,
+                    duration: 0.15,
+                    ease: "power2.out"
+                });
+            });
+
+            // 連結 Hover 效果
+            const hoverTargets = document.querySelectorAll('a, button, .group');
+            hoverTargets.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursorOutline.classList.add('hovered');
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursorOutline.classList.remove('hovered');
+                });
+            });
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('project-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalHeroImg = document.getElementById('modal-hero-img');
+        const modalHeroVideo = document.getElementById('modal-hero-video'); // 新增影片元素
+        const modalTitle = document.getElementById('modal-title');
+        const modalCategory = document.getElementById('modal-category');
+        const modalDesc = document.getElementById('modal-desc');
+
+        // 詳細圖片元素
+        const modalContextImg = document.getElementById('modal-context-img');
+        const modalLogicImg = document.getElementById('modal-logic-img');
+        const modalLogicVideo = document.getElementById('modal-logic-video');
+        const modalSolutionImg = document.getElementById('modal-solution-img');
+        const modalSolutionGrid = document.getElementById('modal-solution-grid');
+        
+        // 詳細文字元素
+        const modalContextMain = document.getElementById('modal-context-main');
+        const modalContextDesc = document.getElementById('modal-context-desc');
+        const modalContextTarget = document.getElementById('modal-context-target');
+        const modalContextPainPoint = document.getElementById('modal-context-painpoint');
+        const modalLogicMain = document.getElementById('modal-logic-main');
+        const modalLogicDesc = document.getElementById('modal-logic-desc');
+        const modalLogicSolution = document.getElementById('modal-logic-solution');
+        const modalLogicForm = document.getElementById('modal-logic-form');
+        const modalSolutionMain = document.getElementById('modal-solution-main');
+        const modalSolutionDesc = document.getElementById('modal-solution-desc');
+        const modalSolutionSub = document.getElementById('modal-solution-sub');
+        const modalProjectLink = document.getElementById('modal-project-link');
+        const modalLinkButton = document.getElementById('modal-link-button');
+
+        // Fake Data for Demo (之後可以換成真實資料)
+        const projectData = {
+            title: "Smart Object",
+            category: "01 / Physical to Digital",
+            desc: "Translating hardware controls into digital gestures. A study on how to make a remote control app feel as tactile as the physical object itself.",
+            img: "https://images.unsplash.com/photo-1593106578502-27dd8a4ee21a?auto=format&fit=crop&q=80&w=2400"
+        };
+
+        function openProjectModal(data) {
+            // Handle Hero Media (Video vs Image)
+            if (data.video) {
+                modalHeroImg.classList.add('hidden');
+                modalHeroVideo.classList.remove('hidden');
+                modalHeroVideo.src = data.video;
+                modalHeroVideo.play();
+            } else {
+                modalHeroVideo.classList.add('hidden');
+                modalHeroImg.classList.remove('hidden');
+                modalHeroImg.src = data.img;
+                modalHeroVideo.pause();
+            }
+
+            modalTitle.innerText = data.title;
+            modalCategory.innerText = data.category;
+            modalDesc.innerText = data.desc;
+
+            // Populate Detail Images
+            if(data.contextImg) modalContextImg.src = data.contextImg;
+            
+            // Populate Context Text
+            if(data.contextMain) modalContextMain.innerText = data.contextMain;
+            if(data.contextDesc) modalContextDesc.innerText = data.contextDesc;
+            if(data.contextTarget) modalContextTarget.innerText = data.contextTarget;
+            if(data.contextPainPoint) modalContextPainPoint.innerText = data.contextPainPoint;
+            
+            // Handle Logic Media: 支援圖片或影片
+            if(data.logicVideo) {
+                modalLogicImg.classList.add('hidden');
+                modalLogicVideo.classList.remove('hidden');
+                modalLogicVideo.src = data.logicVideo;
+                modalLogicVideo.play();
+            } else if(data.logicImg) {
+                modalLogicVideo.classList.add('hidden');
+                modalLogicImg.classList.remove('hidden');
+                modalLogicImg.src = data.logicImg;
+                modalLogicVideo.pause();
+            }
+            
+            // Populate Logic Text
+            if(data.logicMain) modalLogicMain.innerText = data.logicMain;
+            if(data.logicDesc) modalLogicDesc.innerText = data.logicDesc;
+            if(data.logicSolution) modalLogicSolution.innerHTML = data.logicSolution;
+            if(data.logicForm) modalLogicForm.innerHTML = data.logicForm;
+            
+            // Handle Solution Images: 支援單張或多張流程圖
+            if(data.solutionImgs && Array.isArray(data.solutionImgs)) {
+                // 多張圖片：顯示網格
+                modalSolutionImg.classList.add('hidden');
+                modalSolutionGrid.classList.remove('hidden');
+                modalSolutionGrid.innerHTML = ''; // 清空舊內容
+                
+                data.solutionImgs.forEach((imgSrc, index) => {
+                    const imgDiv = document.createElement('div');
+                    imgDiv.className = 'w-full bg-[#f0f0f0] p-2';
+                    const img = document.createElement('img');
+                    img.src = imgSrc;
+                    img.className = 'w-full h-auto shadow-sm';
+                    img.alt = `Solution Step ${index + 1}`;
+                    imgDiv.appendChild(img);
+                    modalSolutionGrid.appendChild(imgDiv);
+                });
+            } else if(data.solutionImg) {
+                // 單張圖片：顯示單張
+                modalSolutionGrid.classList.add('hidden');
+                modalSolutionImg.classList.remove('hidden');
+                modalSolutionImg.src = data.solutionImg;
+            }
+            
+            // Populate Solution Text
+            if(data.solutionMain) modalSolutionMain.innerHTML = data.solutionMain;
+            if(data.solutionDesc) modalSolutionDesc.innerText = data.solutionDesc;
+            if(data.solutionSub) modalSolutionSub.innerText = data.solutionSub;
+            
+            // Handle Project Link
+            if(data.projectUrl) {
+                modalProjectLink.classList.remove('hidden');
+                modalLinkButton.href = data.projectUrl;
+            } else {
+                modalProjectLink.classList.add('hidden');
+            }
+
+            // Show Modal
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before transform
+            setTimeout(() => {
+                modal.classList.remove('translate-y-full');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden'; // 禁止背景滾動
+        }
+
+        function closeProjectModal() {
+            modal.classList.add('translate-y-full');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 700); // Wait for transition
+            document.body.style.overflow = '';
+        }
+
+        closeModalBtn.addEventListener('click', closeProjectModal);
+        
+        // Bind Click Events to Articles
+        document.querySelectorAll('article').forEach(article => {
+            article.addEventListener('click', () => {
+                // Get data from the clicked article (這裡暫時用假資料，之後可以從 DOM 讀取)
+                const title = article.querySelector('h3').innerText;
+                const cat = article.querySelector('span.text-accent').innerText;
+                const desc = article.querySelector('p').innerText;
+                const img = article.querySelector('img').src;
+
+                openProjectModal({
+                    title: title,
+                    category: cat,
+                    desc: desc,
+                    img: img
+                });
+            });
+        });
+
+        // Esc key to close
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeProjectModal();
+        });
+
+        // Modal Scroll Progress
+        modal.addEventListener('scroll', () => {
+            const scrollTop = modal.scrollTop;
+            const docHeight = modal.scrollHeight - modal.clientHeight;
+            const scrollPercent = scrollTop / docHeight;
+            document.getElementById('modal-progress').style.width = (scrollPercent * 100) + '%';
+        });
+
+        // Hero Section Animations
+        const tl = gsap.timeline();
+
+        tl.from('nav', {
+            y: -100,
+            opacity: 0,
+            duration: 1.2,
+            ease: "power4.out"
+        })
+        .from('h1', {
+            y: 100,
+            opacity: 0,
+            duration: 1.5,
+            ease: "power3.out",
+            stagger: 0.2
+        }, "-=0.8")
+        .from('.portrait-reveal', { // 讓圖片跟著文字一起出現，稍微晚一點
+            x: 50,
+            opacity: 0,
+            duration: 1.5,
+            ease: "power2.out"
+        }, "-=1.2")
+        .from('p.text-muted', {
+            y: 20,
+            opacity: 0,
+            duration: 1,
+            ease: "power2.out"
+        }, "-=1");
+
+        // Scroll Animations for Works
+        gsap.utils.toArray('article').forEach(article => {
+            gsap.from(article, {
+                scrollTrigger: {
+                    trigger: article,
+                    start: "top 85%", // 當元素頂部到達視窗 85% 處開始
+                    toggleActions: "play none none reverse"
+                },
+                y: 100,
+                opacity: 0,
+                duration: 1.2,
+                ease: "power3.out"
+            });
+        });
+
+        // Parallax Effect for Images
+        gsap.utils.toArray('article img').forEach(img => {
+            gsap.to(img, {
+                scrollTrigger: {
+                    trigger: img.parentElement,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1.5 // 平滑視差
+                },
+                y: 30, // 輕微移動
+                scale: 1.1,
+                ease: "none"
+            });
+        });
+
+        // Archive Section Stagger Animation
+        gsap.from('#archive .group', {
+            scrollTrigger: {
+                trigger: '#archive',
+                start: "top 70%",
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.1, // 快速連續出現
+            ease: "power2.out"
+        });
+
+        // About Section Reveal
+        gsap.from('#about h2, #about .drop-cap', {
+            scrollTrigger: {
+                trigger: '#about',
+                start: "top 75%",
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power2.out"
+        });
+
+    </script>
+</body>
+</html>
