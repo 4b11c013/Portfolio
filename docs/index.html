@@ -1172,9 +1172,13 @@
 
             // Show Modal
             modal.classList.remove('hidden');
+            // Reset scroll position to top
+            modal.scrollTop = 0;
             // Small delay to allow display:block to apply before transform
             setTimeout(() => {
                 modal.classList.remove('translate-y-full');
+                // Ensure scroll position stays at top after animation
+                modal.scrollTop = 0;
             }, 10);
             
             document.body.style.overflow = 'hidden'; // 禁止背景滾動
